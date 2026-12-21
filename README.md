@@ -2,7 +2,7 @@
 
 **Zero-key async Python resolver for music links across major streaming platforms.** Built for Discord music bots (`discord.py`, `hikari`, `py-cord`, `wavelink`), Telegram bots, and audio APIs — **zero framework dependencies**.
 
-[![PyPI](https://img.shields.io/pypi/v/uni-music-links.svg)](https://pypi.org/project/uni-music-links/)
+[![PyPI](https://img.shields.io/pypi/v/uni-music-links.svg?cacheSeconds=300&v=1)](https://pypi.org/project/uni-music-links/)
 [![CI](https://github.com/RasikGaming/uni-music-links/actions/workflows/ci.yml/badge.svg)](https://github.com/RasikGaming/uni-music-links/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](pyproject.toml)
