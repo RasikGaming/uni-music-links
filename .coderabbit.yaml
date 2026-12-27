@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-US"
+reviews:
+  profile: "chill"
+  high_level_summary: true
+  review_status: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  poem: false
+  path_filters:
+    - "!dist/**"
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+  path_instructions:
+    - path: "**/*.py"
+      instructions: "Flag blocking sync I/O (requests/urllib/time.sleep), incomplete URL hostname checks (require urllib.parse.urlparse exact host allowlists), unclosed aiohttp or curl_cffi sessions, missing request timeouts, and new calls to deprecated public Odesli (api.song.link/v1-alpha.1/links returns 401 since Jul 2026)."
+    - path: "tests/**/*.py"
+      instructions: "Prefer deterministic offline mocked tests (no flaky live API hits). Flag leaked asyncio tasks and direct aliasing of mutable module caches."
+    - path: "pyproject.toml"
+      instructions: "Keep requires-python >= 3.10, zero mandatory API keys, and curl-cffi strictly inside optional [amazon]/[all] extras."
+chat:
+  auto_reply: true
