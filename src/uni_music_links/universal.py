@@ -67,41 +67,70 @@ async def close_universal_session() -> None:
     _SESSION = None
 
 
+_AMAZON_MUSIC_HOST_RE = re.compile(r"^music\.amazon\.(?:[a-z]{2,3}|co\.[a-z]{2}|com\.[a-z]{2})$", re.IGNORECASE)
+_YANDEX_MUSIC_HOST_RE = re.compile(r"^music\.yandex\.(?:[a-z]{2,3}|com\.[a-z]{2})$", re.IGNORECASE)
+
+
+def _extract_host(url: str) -> str:
+    if not url:
+        return ""
+    parsed = urllib.parse.urlparse(url.strip())
+    if parsed.scheme.lower() not in ("http", "https"):
+        return ""
+    return (parsed.hostname or "").strip().lower()
+
+
+def _host_matches(host: str, domains: tuple[str, ...] | list[str]) -> bool:
+    if not host:
+        return False
+    for d in domains:
+        dl = d.lower()
+        if dl == "music.amazon.":
+            if _AMAZON_MUSIC_HOST_RE.match(host):
+                return True
+        elif dl == "music.yandex.":
+            if _YANDEX_MUSIC_HOST_RE.match(host):
+                return True
+        elif host == dl or host.endswith("." + dl):
+            return True
+    return False
+
+
+def is_amazon_music_url(url: str) -> bool:
+    return bool(_AMAZON_MUSIC_HOST_RE.match(_extract_host(url)))
+
+
 def is_url(text: str) -> bool:
     return (text or "").strip().lower().startswith(("http://", "https://"))
 
 
 def is_shortlink(url: str) -> bool:
-    low = (url or "").lower()
-    return any(d in low for d in _SHORTLINK_DOMAINS)
+    return _host_matches(_extract_host(url), _SHORTLINK_DOMAINS)
 
 
 def is_native_audio_url(url: str) -> bool:
     low = (url or "").lower()
     if low.split("?")[0].endswith((".mp3", ".flac", ".wav", ".ogg", ".m4a", ".opus", ".aac")):
         return True
-    return any(d in low for d in _NATIVE_AUDIO_DOMAINS)
+    return _host_matches(_extract_host(url), _NATIVE_AUDIO_DOMAINS)
 
 
 def is_universal_music_url(url: str) -> bool:
     if not is_url(url):
         return False
-    low = url.lower()
-    return (not is_native_audio_url(low)) and any(d in low for d in _UNIVERSAL_MUSIC_DOMAINS)
+    return (not is_native_audio_url(url)) and _host_matches(_extract_host(url), _UNIVERSAL_MUSIC_DOMAINS)
 
 
 def is_yt_playlist_url(url: str) -> bool:
-    if not is_url(url):
-        return False
-    low = url.lower()
-    if not any(d in low for d in ("youtube.com", "youtu.be", "music.youtube.com")):
+    host = _extract_host(url)
+    if not _host_matches(host, ("youtube.com", "youtu.be", "music.youtube.com")):
         return False
     parsed = urllib.parse.urlparse(url)
     qs = urllib.parse.parse_qs(parsed.query)
     list_id = (qs.get("list") or [""])[0]
     if not list_id or list_id.startswith("RD"):
         return False
-    return "/playlist" in parsed.path.lower() or "music.youtube.com" in low or not qs.get("v")
+    return "/playlist" in parsed.path.lower() or _host_matches(host, ("music.youtube.com",)) or not qs.get("v")
 
 
 async def expand_url(url: str, timeout: float = 5.0) -> str:
@@ -427,11 +456,12 @@ async def resolve_universal_link(url: str, *, max_tracks: int = 100, user_countr
     if cached and (time.time() - cached[0] < _CACHE_TTL):
         return [dict(x) for x in cached[1][:max_tracks]]
     low = url.lower()
-    if "music.amazon." in low:
+    host = _extract_host(url)
+    if is_amazon_music_url(url):
         res = await _resolve_amazon_music(url, max_tracks)
-    elif "deezer.com" in low:
+    elif _host_matches(host, ("deezer.com",)):
         res = await _resolve_deezer(url, max_tracks, user_country=user_country)
-    elif "music.apple.com" in low or "itunes.apple.com" in low:
+    elif _host_matches(host, ("music.apple.com", "itunes.apple.com")):
         res = await _resolve_apple_music(url, max_tracks, user_country=user_country)
     else:
         res = []

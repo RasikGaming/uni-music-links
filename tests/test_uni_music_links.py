@@ -59,3 +59,21 @@ def test_models_and_iso_duration():
     t = TrackInfo(title="Starboy", artist="The Weeknd", duration_ms=230000, platform="deezer")
     c = CollectionResult(platform="deezer", kind="track", source_url="https://deezer.com/track/1", tracks=[t])
     assert len(c) == 1 and t.duration_seconds == 230.0 and t.to_dict()["title"] == "Starboy"
+
+
+def test_strict_url_host_matching():
+    assert is_spotify_url("https://evil.com/?q=open.spotify.com") is False
+    assert is_spotify_url("https://open.spotify.com.evil.com/track/123") is False
+    assert is_spotify_url("javascript://open.spotify.com/track/123") is False
+    assert is_universal_music_url("https://evil.com/?q=deezer.com/track/1") is False
+    assert is_universal_music_url("https://evil-deezer.com/track/1") is False
+    assert is_universal_music_url("https://evil.com/?q=music.amazon.in/albums/x") is False
+    assert is_universal_music_url("https://music.amazon.in.evil.com/albums/x") is False
+    assert is_yt_playlist_url("https://evil.com/?q=youtube.com/playlist?list=PL123") is False
+    assert is_yt_playlist_url("https://evil-youtube.com/playlist?list=PL123") is False
+    assert is_shortlink("https://evil.com/?q=spotify.link/abc") is False
+    assert is_native_audio_url("https://evil.com/?q=youtube.com/watch?v=1") is False
+    from uni_music_links.resolver import _detect_platform
+    assert _detect_platform("https://evil.com/?q=music.apple.com") == "generic"
+    assert _detect_platform("https://music.apple.com/us/album/x/1") == "apple_music"
+    assert _detect_platform("https://music.amazon.co.uk/albums/B012345678") == "amazon_music"

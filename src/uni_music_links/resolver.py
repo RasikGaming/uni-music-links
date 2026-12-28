@@ -5,7 +5,10 @@ from .models import CollectionResult, TrackInfo
 from .spotify import close_spotify_session, is_spotify_url, parse_spotify_url, resolve_spotify_link
 from .universal import (
     close_universal_session,
+    _extract_host,
+    _host_matches,
     expand_url,
+    is_amazon_music_url,
     is_native_audio_url,
     is_shortlink,
     is_universal_music_url,
@@ -22,26 +25,26 @@ def is_supported_music_url(url: str) -> bool:
 
 
 def _detect_platform(url: str) -> str:
-    low = url.lower()
-    if is_spotify_url(low):
+    if is_spotify_url(url):
         return "spotify"
-    if "music.amazon." in low:
+    host = _extract_host(url)
+    if is_amazon_music_url(url):
         return "amazon_music"
-    if "music.apple.com" in low or "itunes.apple.com" in low:
+    if _host_matches(host, ("music.apple.com", "itunes.apple.com")):
         return "apple_music"
-    if "deezer.com" in low:
+    if _host_matches(host, ("deezer.com",)):
         return "deezer"
-    if "tidal.com" in low:
+    if _host_matches(host, ("tidal.com",)):
         return "tidal"
-    if "jiosaavn.com" in low or "saavn.com" in low:
+    if _host_matches(host, ("jiosaavn.com", "saavn.com")):
         return "jiosaavn"
-    if "gaana.com" in low:
+    if _host_matches(host, ("gaana.com",)):
         return "gaana"
-    if "wynk.in" in low:
+    if _host_matches(host, ("wynk.in",)):
         return "wynk"
-    if is_yt_playlist_url(low):
+    if is_yt_playlist_url(url):
         return "youtube"
-    if is_native_audio_url(low):
+    if is_native_audio_url(url):
         return "native"
     return "generic"
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "uni-music-links"
-version = "0.1.0"
+version = "0.1.1"
 description = "Zero-key async Python resolver for Spotify, Amazon Music (/embed/), Apple Music, Deezer, JioSaavn, Gaana, Wynk, Tidal, and short music share links."
 readme = "README.md"
 license = { text = "MIT" }

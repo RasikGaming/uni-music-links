@@ -5,6 +5,7 @@ import json
 import os
 import re
 import time
+import urllib.parse
 
 import aiohttp
 
@@ -53,8 +54,13 @@ async def close_spotify_session() -> None:
 def is_spotify_url(url: str) -> bool:
     if not url:
         return False
-    low = url.strip().lower()
-    return "open.spotify.com" in low or low.startswith("spotify:")
+    raw = url.strip()
+    if raw.lower().startswith("spotify:"):
+        return True
+    parsed = urllib.parse.urlparse(raw)
+    if parsed.scheme.lower() not in ("http", "https"):
+        return False
+    return (parsed.hostname or "").strip().lower() == "open.spotify.com"
 
 
 def is_spotify_playlist_url(url: str) -> bool:
